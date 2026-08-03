@@ -1,5 +1,6 @@
 const express = require("express");
 const pool = require("../db");
+const fallbackListings = require("../data/fallbackListings");
 
 const router = express.Router();
 
@@ -12,9 +13,7 @@ router.get("/", async (req, res) => {
   } catch (error) {
     console.error(error);
 
-    res.status(500).json({
-      error: "Failed to fetch listings",
-    });
+    res.json(fallbackListings);
   }
 });
 
@@ -43,9 +42,17 @@ router.get("/:id", async (req, res) => {
   } catch (error) {
     console.error(error);
 
-    res.status(500).json({
-      error: "Failed to fetch listing",
-    });
+    const fallbackListing = fallbackListings.find(
+      (listing) => listing.id === Number(req.params.id),
+    );
+
+    if (!fallbackListing) {
+      return res.status(404).json({
+        error: "Listing not found",
+      });
+    }
+
+    res.json(fallbackListing);
   }
 });
 
